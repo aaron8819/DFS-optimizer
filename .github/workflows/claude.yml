@@ -1,0 +1,14 @@
+name: Claude Code Action
+on:
+  pull_request:
+    types: [opened, synchronize]
+  issue_comment:
+    types: [created]
+
+jobs:
+  claude:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: anthropics/claude-code-action@main
+        with:
+          claude-code-oauth-token: ${{ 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 }}
