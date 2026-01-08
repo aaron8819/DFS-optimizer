@@ -17,6 +17,10 @@
 import { CASH_GAME_CONFIG, getProjectionUncertainty, getFloorMultiplier } from '../config/CashGameConfig.js';
 import { CashScoreCalculator } from '../scoring/CashScoreCalculator.js';
 
+// Extract config constants for cleaner code
+const ROLE_CONFIG = CASH_GAME_CONFIG.roleStability;
+const RZ_CONFIG = CASH_GAME_CONFIG.redZone;
+
 export class DataEnricher {
   /**
    * Enrich merged player data with role stability, uncertainty metrics, AND cash game scores
@@ -617,9 +621,8 @@ export class DataEnricher {
     // Check if this is a returning starter (high projection but missing snap data)
     // This protects players returning from injury who are clearly starters
     const projection = DataEnricher._parseFloat(player.projected_points) || 0;
-    const RETURNING_STARTER_THRESHOLD = 10; // 10+ points = likely starter
-    
-    if (projection >= RETURNING_STARTER_THRESHOLD) {
+
+    if (projection >= ROLE_CONFIG.returningStarterThreshold) {
       // Returning starter: use neutral value, don't penalize
       return { stability: 0.50, missingData: true };
     }
@@ -702,9 +705,8 @@ export class DataEnricher {
     // Check if this is a returning starter (high projection but missing usage data)
     // This protects players returning from injury who are clearly starters
     const projection = DataEnricher._parseFloat(player.projected_points) || 0;
-    const RETURNING_STARTER_THRESHOLD = 10; // 10+ points = likely starter
-    
-    if (projection >= RETURNING_STARTER_THRESHOLD) {
+
+    if (projection >= ROLE_CONFIG.returningStarterThreshold) {
       // Returning starter: use neutral value, don't penalize
       return { volatility: 0.50, missingData: true };
     }

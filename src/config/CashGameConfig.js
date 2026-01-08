@@ -107,11 +107,11 @@ export const CASH_GAME_CONFIG = {
 
   // ============================================================================
   // ROLE STABILITY PARAMETERS
-  // 
+  //
   // NOTE: Some of these metrics require snap count granularity that may not be
   // available in all data feeds. When data is unavailable, PENALTY values
   // are used instead of neutral placeholders (see DataEnricher for implementation).
-  // 
+  //
   // Penalties when data unavailable (penalize unknown players):
   // - snapStability: defaults to 0.25 (low - unknown role is risky)
   // - roleVolatility: defaults to 0.70 (high - assume volatile if unknown)
@@ -122,7 +122,56 @@ export const CASH_GAME_CONFIG = {
     optimalSnapPct: 80,         // Snap % considered "stable"
     volatilityPenalty: 0.15,    // Per-point penalty for high volatility
     recentWeeksWeight: 0.6,     // Weight for last-3 vs season snap %
-    seasonWeeksWeight: 0.4
+    seasonWeeksWeight: 0.4,
+
+    // Missing data handling
+    returningStarterThreshold: 10,  // 10+ pts projection = likely returning starter
+    missingDataPenalties: {
+      // Players with missing snap/usage data below returningStarterThreshold
+      snapStability: 0.25,          // Low - unknown role is risky
+      roleVolatility: 0.70,         // High - assume volatile if unknown
+      consistency: 0.60             // Moderate - assume mediocre consistency
+    },
+    missingDataNeutral: {
+      // Players ABOVE returningStarterThreshold (returning starters)
+      snapStability: 0.50,          // Neutral - benefit of doubt
+      roleVolatility: 0.30,         // Low - assume stable role
+      consistency: 0.60             // Moderate baseline
+    },
+
+    // Minimum weeks of data for volatility calculation
+    minWeeksForVolatility: 3,       // Need at least 3 weeks for std dev
+
+    // Trend thresholds
+    hotStreakThreshold: 3,          // 3+ games above avg = hot streak
+    coldStreakThreshold: 3,         // 3+ games below avg = cold streak
+
+    // Trend boost caps
+    maxTrendBoost: 0.10,            // Max ±10% from trends
+    maxSnapTrendBoost: 0.10,        // Max +10% from snap trend (emerging)
+    maxSnapTrendPenalty: -0.15      // Max -15% from snap trend (declining)
+  },
+
+  // ============================================================================
+  // RED ZONE USAGE PARAMETERS
+  //
+  // Red zone opportunity is a leading indicator of consistent TD scoring.
+  // Players with elite RZ usage get small floor boosts.
+  // ============================================================================
+  redZone: {
+    // RZ opportunities per game thresholds
+    eliteThreshold: 3.0,            // 3+ RZ touches/game = elite usage (+3% floor)
+    goodThreshold: 2.0,             // 2+ RZ touches/game = good usage (+2% floor)
+    teTargetThreshold: 0.5,         // 0.5+ RZ targets/game for TE (+1% floor)
+
+    // Floor multiplier boosts
+    eliteBoost: 0.03,               // +3% floor multiplier
+    goodBoost: 0.02,                // +2% floor multiplier
+    teTargetBoost: 0.01,            // +1% floor multiplier for TE targets
+
+    // Role stability boost (separate from floor boost)
+    maxRoleStabilityBoost: 0.05,    // Max +5% role stability from RZ usage
+    rzOpportunitiesForMaxBoost: 60  // 60 RZ opportunities = max 5% boost
   },
 
   // ============================================================================
