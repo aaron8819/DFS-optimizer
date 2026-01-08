@@ -478,6 +478,30 @@ const YahooDFSTemplate = () => {
     }
   };
 
+  // Calculate current NFL week based on date
+  const getNFLWeek = () => {
+    const now = new Date();
+    const year = now.getFullYear();
+
+    // NFL season typically starts first Thursday after Labor Day (early September)
+    // Week 1 starts around Sept 5-12
+    // Using Sept 5 as baseline start date
+    const seasonStart = new Date(year, 8, 5); // Month is 0-indexed, so 8 = September
+
+    // If current date is before season start, assume previous year's season or pre-season
+    if (now < seasonStart) {
+      // Assume late-season from previous year (playoffs around week 18-21)
+      return 18;
+    }
+
+    // Calculate weeks since season start
+    const daysSinceStart = Math.floor((now - seasonStart) / (1000 * 60 * 60 * 24));
+    const week = Math.floor(daysSinceStart / 7) + 1;
+
+    // Cap at week 18 (regular season) + 4 playoffs = 22
+    return Math.min(week, 22);
+  };
+
   const downloadExcel = () => {
     if (!processedData) {
       Logger.warn('Cannot download: Please upload Yahoo and PFR data first!');
@@ -485,8 +509,12 @@ const YahooDFSTemplate = () => {
     }
     Logger.info('✓ Generating Excel file...');
     const wb = ExcelExporter.createWorkbook(processedData, vegasData, recentGamesData, snapCountData);
-    XLSX.writeFile(wb, 'Yahoo_DFS_Week15_Complete.xlsx');
-    Logger.info('✓ Excel file downloaded: Yahoo_DFS_Week15_Complete.xlsx');
+
+    const week = getNFLWeek();
+    const filename = `Yahoo_DFS_Week${week}_Complete.xlsx`;
+
+    XLSX.writeFile(wb, filename);
+    Logger.info(`✓ Excel file downloaded: ${filename}`);
   };
 
   const fpCount = Object.values(fantasyProsData).filter(d => d !== null).length;
